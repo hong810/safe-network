@@ -1,0 +1,18 @@
+system-view
+sysname AR1
+interface GigabitEthernet 0/0/0
+ip address 192.168.122.50 255.255.255.0
+quit
+ip route-static 10.10.1.0 255.255.255.0 192.168.129.55
+ip route-static 10.10.2.0 255.255.255.0 192.168.122.55
+ip route-static 10.10.3.0 255.255.255.0 192.168.122.55
+
+Cloud:Port1  ═══sw2：g0/0/24
+sw2:g0/0/1  ═══ AR1:GE0/0/0     
+sw2:g0/0/2  ═══ FW1:GE1/0/0       
+FW1:GE1/0/1  ═══  SW1:GE0/0/1       (铜线)
+SW1:GE0/0/2  ═══  Server-Srv:Eth    (铜线)
+SW1:GE0/0/3  ═══  Server-DNS:Eth    (铜线)
+SW1:GE0/0/4  ═══  Server-DMZ:Eth    (铜线)
+SW1:GE0/0/5  ═══  Client-Off1:Eth   (铜线)
+SW1:GE0/0/6  ═══  Client-Off2:Eth   (铜线)

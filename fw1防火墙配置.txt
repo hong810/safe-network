@@ -1,0 +1,82 @@
+system-view
+sysname FW1
+interface GigabitEthernet 1/0/0
+ip address 192.168.122.55 255.255.255.0
+quit
+interface GigabitEthernet 1/0/1.10
+ip address 10.10.1.1 255.255.255.0
+vlan-type dot1q 10
+service-manage ping permit
+quit
+interface GigabitEthernet 1/0/1.20
+ip address 10.10.2.1 255.255.255.0
+vlan-type dot1q 20
+service-manage ping permit
+quit
+interface GigabitEthernet 1/0/1.30
+ip address 10.10.3.1 255.255.255.0
+vlan-type dot1q 30
+service-manage ping permit
+quit
+firewall zone name Untrust
+set priority 5
+add interface GigabitEthernet 1/0/0
+quit
+firewall zone name Trust_Server
+set priority 85
+add interface GigabitEthernet 1/0/1.10
+quit
+firewall zone name Trust_Office
+set priority 80
+add interface GigabitEthernet 1/0/1.20
+quit
+firewall zone name DMZ
+set priority 50
+add interface GigabitEthernet 1/0/1.30
+quit
+ip route-static 0.0.0.0 0.0.0.0 192.168.122.50
+
+区域访问规则写入
+view
+security-policy
+rule name local_to_untrust
+source-zone local
+destination-zone any
+destination-address 192.168.122.0 255.255.255.0
+service icmp
+action permit
+quit
+rule name office_to_server
+source-zone Trust_Office
+destination-zone Trust_Server
+service any
+action permit
+quit
+rule name office_to_dmz
+source-zone Trust_Office
+destination-zone DMZ
+service any
+action permit
+quit
+rule name office_to_untrust
+source-zone Trust_Office
+destination-zone any
+service any
+action permit
+quit
+rule name ext_to_office
+source-address 192.168.122.0 0.0.0.255
+destination-address 10.10.0.0 0.0.255.255
+service icmp
+action permit
+quit
+quit
+nat-policy
+rule name SNAT_ALL
+source-zone Trust_Office
+source-zone Trust_Server
+source-zone dmz
+egress-interface GigabitEthernet 1/0/0
+action source-nat easy-ip
+quit
+quit

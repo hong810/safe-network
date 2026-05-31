@@ -1,0 +1,40 @@
+system-view
+sysname SW1
+vlan batch 10 20 30
+vlan 10
+description Server_Zone
+quit
+vlan 20
+description Office_Zone
+quit
+vlan 30
+description DMZ_Zone
+quit
+interface GigabitEthernet 0/0/1
+port link-type trunk
+port trunk allow-pass vlan 10 20 30
+quit
+interface GigabitEthernet 0/0/2
+port link-type access
+port default vlan 10
+quit
+interface GigabitEthernet 0/0/3
+port link-type access
+port default vlan 10
+quit
+interface GigabitEthernet 0/0/4
+port link-type access
+port default vlan 30
+quit
+interface GigabitEthernet 0/0/5
+port link-type access
+port default vlan 20
+quit
+interface GigabitEthernet 0/0/6
+port link-type access
+port default vlan 20
+quit
+interface Vlanif 1
+ip address 192.168.122.200 255.255.255.0
+quit
+ip route-static 0.0.0.0 0.0.0.0 192.168.122.55
